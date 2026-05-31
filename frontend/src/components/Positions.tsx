@@ -1,7 +1,9 @@
 import React from 'react';
 import { Card, Container, Row, Col, Form, Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 
 type Position = {
+    id: number;
     title: string;
     manager: string;
     deadline: string;
@@ -9,12 +11,21 @@ type Position = {
 };
 
 const mockPositions: Position[] = [
-    { title: 'Senior Backend Engineer', manager: 'John Doe', deadline: '2024-12-31', status: 'Abierto' },
-    { title: 'Junior Android Engineer', manager: 'Jane Smith', deadline: '2024-11-15', status: 'Contratado' },
-    { title: 'Product Manager', manager: 'Alex Jones', deadline: '2024-07-31', status: 'Borrador' }
+    { id: 1, title: 'Senior Backend Engineer', manager: 'John Doe',   deadline: '2024-12-31', status: 'Abierto' },
+    { id: 2, title: 'Junior Android Engineer', manager: 'Jane Smith',  deadline: '2024-11-15', status: 'Contratado' },
+    { id: 3, title: 'Product Manager',         manager: 'Alex Jones',  deadline: '2024-07-31', status: 'Borrador' },
 ];
 
+const statusVariant: Record<Position['status'], string> = {
+    Abierto:    'bg-warning',
+    Contratado: 'bg-success',
+    Cerrado:    'bg-danger',
+    Borrador:   'bg-secondary',
+};
+
 const Positions: React.FC = () => {
+    const navigate = useNavigate();
+
     return (
         <Container className="mt-5">
             <h2 className="text-center mb-4">Posiciones</h2>
@@ -44,20 +55,25 @@ const Positions: React.FC = () => {
                 </Col>
             </Row>
             <Row>
-                {mockPositions.map((position, index) => (
-                    <Col md={4} key={index} className="mb-4">
-                        <Card className="shadow-sm">
+                {mockPositions.map((position) => (
+                    <Col md={4} key={position.id} className="mb-4">
+                        <Card className="shadow-sm h-100">
                             <Card.Body>
                                 <Card.Title>{position.title}</Card.Title>
                                 <Card.Text>
                                     <strong>Manager:</strong> {position.manager}<br />
                                     <strong>Deadline:</strong> {position.deadline}
                                 </Card.Text>
-                                <span className={`badge ${position.status === 'Abierto' ? 'bg-warning' : position.status === 'Contratado' ? 'bg-success' : position.status === 'Borrador' ? 'bg-secondary' : 'bg-warning'} text-white`}>
+                                <span className={`badge ${statusVariant[position.status]} text-white`}>
                                     {position.status}
                                 </span>
                                 <div className="d-flex justify-content-between mt-3">
-                                    <Button variant="primary">Ver proceso</Button>
+                                    <Button
+                                        variant="primary"
+                                        onClick={() => navigate(`/positions/${position.id}`)}
+                                    >
+                                        Ver proceso
+                                    </Button>
                                     <Button variant="secondary">Editar</Button>
                                 </div>
                             </Card.Body>
